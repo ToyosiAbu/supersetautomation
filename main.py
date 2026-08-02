@@ -22,7 +22,7 @@ from src.core.models import FixStatus
 from src.devin.client import DevinClient
 from src.github.client import GitHubClient
 from src.osv.client import OSVClient
-from src.triggers.scheduler import FixScheduler
+from src.scheduler import FixScheduler
 
 
 def load_config(config_path: str = "config.yaml") -> dict:
