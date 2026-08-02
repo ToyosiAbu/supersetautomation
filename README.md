@@ -16,16 +16,25 @@ This system:
 ## Architecture
 
 ```
-SECURITY_FIXES.md → Parser → SQLite DB
+SECURITY_FIXES.md → Parser → SQLite DB (simplified schema)
                            ↓
-                      Scheduler
+                      Scheduler (simple loop)
                            ↓
-              Check OSV.dev (security fixes)
+              Optional Pre-checks (OSV, GitHub)
                            ↓
-              Check GitHub PRs (optional)
+                    Devin API → PR → Update Status
                            ↓
-                    Devin API → PRs
+                            Metrics (on-demand)
 ```
+
+## Design Philosophy
+
+This implementation prioritizes simplicity and reliability for demo success:
+- Simplified core data model (essential fields only)
+- Static SQL queries instead of dynamic query building
+- On-demand metrics calculation for performance
+- Optional pre-checks as technical showcase features
+- Linear scheduler flow with clear error handling
 
 ## Quick Start
 
@@ -161,8 +170,8 @@ Polling session abc123 (timeout: 3600s)...
 ├── SECURITY_FIXES.md        # Security issues to fix
 ├── src/
 │   ├── core/
-│   │   ├── models.py        # Data models (FixStatus, FixType, SecurityFix)
-│   │   ├── store.py         # SQLite database with metrics
+│   │   ├── models.py        # Simplified data model
+│   │   ├── store.py         # Simple CRUD operations
 │   │   └── parser.py        # Parse SECURITY_FIXES.md
 │   ├── devin/
 │   │   └── client.py        # Devin API client
@@ -170,8 +179,9 @@ Polling session abc123 (timeout: 3600s)...
 │   │   └── client.py        # GitHub API client
 │   ├── osv/
 │   │   └── client.py        # OSV.dev API client
-│   └── triggers/
-│       └── scheduler.py     # APScheduler wrapper with observability
+│   ├── metrics/
+│   │   └── calculator.py    # On-demand metrics calculation
+│   └── scheduler.py         # Simplified scheduler
 └── fixes.db                 # SQLite database (created at runtime)
 ```
 
