@@ -54,3 +54,17 @@
 
 ### Action Items
 - Low priority: Change "Tech_Debt" to "Tech Debt" in type breakdown (cosmetic polish)
+
+## Prioritized Action Items
+
+### Critical (Must Fix)
+- None
+
+### High (Should Fix)
+- None
+
+### Medium (Nice to Fix)
+- None
+
+### Low (Optional)
+1. Change "Tech_Debt" to "Tech Debt" in type breakdown display (cosmetic polish in metrics and executive report)
