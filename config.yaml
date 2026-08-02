@@ -1,6 +1,6 @@
 # Devin API Configuration
-devin_api_key: "cog_YOUR_API_KEY_HERE"
-devin_org_id: "YOUR_ORG_ID"
+devin_api_key: "apk_b3JnLWRmNTEyMGU5ZTI4ZjQ5OWNhZGFiOTIyNTUwN2ZlNmNmOjU4NWQwZGY4OGI3ODRkZGFiNmE3NThhODFkN2RlYTEy"
+devin_org_id: "org-df5120e9e28f499cadab9225507fe6cf"
 
 # GitHub API Configuration
 github_token: "YOUR_GITHUB_TOKEN_HERE"

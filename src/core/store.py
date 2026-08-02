@@ -1,7 +1,7 @@
 import sqlite3
 from datetime import datetime
 from typing import List, Optional
-from .models import SecurityFix, FixStatus
+from .models import SecurityFix, FixStatus, FixType
 
 
 class FixStore:

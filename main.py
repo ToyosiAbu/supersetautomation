@@ -77,6 +77,14 @@ def initialize_database(store: FixStore, parser: SecurityFixParser):
 
 def main():
     """Main entry point for the control plane."""
+    import argparse
+    
+    parser = argparse.ArgumentParser(description="Autonomous Remediation Control Plane")
+    parser.add_argument("--reset", action="store_true", help="Reset database and start fresh")
+    parser.add_argument("--once", action="store_true", help="Run once and exit (no continuous scheduling)")
+    parser.add_argument("--dry-run", action="store_true", help="Simulate without calling Devin API")
+    args = parser.parse_args()
+    
     print("=" * 60)
     print("Autonomous Remediation Control Plane")
     print("=" * 60)
@@ -86,11 +94,20 @@ def main():
     config = load_config()
     validate_config(config)
     
+    # Handle reset
+    db_path = config.get("db_path", "fixes.db")
+    if args.reset:
+        import os
+        if os.path.exists(db_path):
+            os.remove(db_path)
+            print("Database reset complete")
+        print()
+    
     # Initialize components
     print("Initializing components...")
     
-    parser = SecurityFixParser()
-    store = FixStore(db_path=config.get("db_path", "fixes.db"))
+    parser_obj = SecurityFixParser()
+    store = FixStore(db_path=db_path)
     
     devin_client = DevinClient(
         api_key=config["devin_api_key"],
@@ -116,10 +133,14 @@ def main():
     print("  ✓ Devin client initialized")
     print("  ✓ Database store initialized")
     print("  ✓ Security fix parser initialized")
+    
+    if args.dry_run:
+        print("  🎭 DRY RUN MODE - No Devin API calls")
+    
     print()
     
     # Initialize database with fixes
-    initialize_database(store, parser)
+    initialize_database(store, parser_obj)
     
     # Start scheduler
     scheduler = FixScheduler(
@@ -127,7 +148,8 @@ def main():
         devin_client=devin_client,
         github_client=github_client,
         osv_client=osv_client,
-        repo_url=config["target_repo"]
+        repo_url=config["target_repo"],
+        dry_run=args.dry_run
     )
     
     # Get schedule interval from config
@@ -135,10 +157,17 @@ def main():
     
     # Start the scheduler
     try:
-        scheduler.start(
-            interval_minutes=interval_minutes,
-            run_immediately=True
-        )
+        if args.once:
+            print("Running single execution mode...")
+            scheduler.print_status()
+            scheduler.process_pending_fixes()
+            scheduler.print_status()
+            print("\nSingle execution complete")
+        else:
+            scheduler.start(
+                interval_minutes=interval_minutes,
+                run_immediately=True
+            )
     except KeyboardInterrupt:
         print("\nShutting down gracefully...")
         scheduler.stop()

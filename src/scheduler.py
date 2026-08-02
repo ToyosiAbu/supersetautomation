@@ -13,18 +13,20 @@ class FixScheduler:
     """Scheduler for processing security fixes on a regular interval."""
     
     def __init__(
-        self, 
-        store: FixStore, 
-        devin_client: DevinClient, 
+        self,
+        store: FixStore,
+        devin_client: DevinClient,
         github_client: Optional[GitHubClient] = None,
         osv_client: Optional[OSVClient] = None,
-        repo_url: str = ""
+        repo_url: str = "",
+        dry_run: bool = False
     ):
         self.store = store
         self.devin_client = devin_client
         self.github_client = github_client
         self.osv_client = osv_client
         self.repo_url = repo_url
+        self.dry_run = dry_run
         self.scheduler = BlockingScheduler()
     
     def check_osv_safety(self, fix):
@@ -137,7 +139,21 @@ class FixScheduler:
 
             try:
                 print(f"  Starting Devin session...")
-                result = self.devin_client.execute_fix(fix, self.repo_url)
+                
+                if self.dry_run:
+                    # Simulate Devin execution for demo
+                    import time
+                    time.sleep(2)  # Simulate work
+                    result = {
+                        "session_id": f"demo-session-{fix.id}",
+                        "outcome": "fixed",
+                        "confidence": "high",
+                        "pr_url": f"https://github.com/ToyosiAbu/superset/pull/demo-{fix.id}",
+                        "summary": f"Simulated fix for {fix.title}"
+                    }
+                    print(f"  🎭 DRY RUN - Simulated Devin execution")
+                else:
+                    result = self.devin_client.execute_fix(fix, self.repo_url)
 
                 self.store.update_status(
                     fix.id,
