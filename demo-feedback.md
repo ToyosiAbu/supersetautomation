@@ -16,3 +16,22 @@
 
 ## Action Items
 - None for single-run mode
+
+## Scheduled Runs Mode
+
+### Observations
+- ✅ Scheduled runs mode executed 3 runs as expected
+- ✅ 10-second intervals worked correctly
+- ✅ Run #1: Processed all 3 pending fixes, completed them
+- ✅ Run #2: No pending fixes (all already completed), showed metrics still at 100%
+- ✅ Run #3: No pending fixes, metrics stable
+- ✅ Demonstrates continuous monitoring - system keeps running after fixes complete
+- ✅ "Waiting X seconds for next run..." message is clear
+- ✅ Metrics displayed before and after each run
+- ✅ "Completed N scheduled runs" summary at end
+
+### Issues Found
+- None - scheduled runs mode works well
+
+### Action Items
+- None for scheduled runs mode
