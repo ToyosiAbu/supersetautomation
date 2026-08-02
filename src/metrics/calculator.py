@@ -32,6 +32,10 @@ def calculate_metrics(fixes: List[SecurityFix]) -> Dict:
             total_time += (completed - created).total_seconds()
         avg_closure_time_seconds = total_time / len(completed_fixes)
 
+    # Calculate expected hours saved (4 hours per completed fix)
+    hours_per_fix = 4
+    hours_saved = len(completed_fixes) * hours_per_fix
+
     return {
         "total_fixes": len(fixes),
         "status_counts": status_counts,
@@ -39,5 +43,6 @@ def calculate_metrics(fixes: List[SecurityFix]) -> Dict:
         "severity_counts": severity_counts,
         "avg_closure_time_seconds": avg_closure_time_seconds,
         "avg_closure_time_minutes": avg_closure_time_seconds / 60 if avg_closure_time_seconds > 0 else 0,
-        "completion_rate": len(completed_fixes) / len(fixes) if fixes else 0
+        "completion_rate": len(completed_fixes) / len(fixes) if fixes else 0,
+        "hours_saved": hours_saved
     }

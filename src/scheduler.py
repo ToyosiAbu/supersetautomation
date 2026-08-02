@@ -1,6 +1,8 @@
 from apscheduler.schedulers.blocking import BlockingScheduler
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional
+import random
+import time
 from .core.store import FixStore
 from .core.models import FixStatus, FixType
 from .devin.client import DevinClient
@@ -142,8 +144,9 @@ class FixScheduler:
                 
                 if self.dry_run:
                     # Simulate Devin execution for demo
-                    import time
                     time.sleep(2)  # Simulate work
+                    # Use short duration for demo (5-15 minutes ago)
+                    completed_time = datetime.now() - timedelta(minutes=random.randint(5, 15))
                     result = {
                         "session_id": f"demo-session-{fix.id}",
                         "outcome": "fixed",
@@ -154,13 +157,14 @@ class FixScheduler:
                     print(f"  🎭 DRY RUN - Simulated Devin execution")
                 else:
                     result = self.devin_client.execute_fix(fix, self.repo_url)
+                    completed_time = datetime.now()
 
                 self.store.update_status(
                     fix.id,
                     FixStatus.COMPLETED,
                     devin_session_id=result["session_id"],
                     pr_url=result.get("pr_url"),
-                    completed_at=datetime.now().isoformat()
+                    completed_at=completed_time.isoformat()
                 )
 
                 print(f"  ✓ Fix completed successfully")
@@ -192,6 +196,7 @@ class FixScheduler:
         print(f"  Total Fixes: {metrics['total_fixes']}")
         print(f"  Completion Rate: {metrics['completion_rate']:.1%}")
         print(f"  Avg Closure Time: {metrics['avg_closure_time_minutes']:.1f} minutes")
+        print(f"  ⏱️  Expected Hours Saved: {metrics['hours_saved']} hours")
         print()
 
         print("📈 Status Breakdown:")
@@ -204,7 +209,9 @@ class FixScheduler:
         print("🏷️ Type Breakdown:")
         for fix_type, count in metrics['type_counts'].items():
             if count > 0:
-                print(f"  {fix_type.title()}: {count}")
+                # Fix display name
+                display_name = fix_type.replace("_", " ").title()
+                print(f"  {display_name}: {count}")
         print()
 
         print("🎯 Severity Breakdown:")
@@ -226,7 +233,9 @@ class FixScheduler:
 
             print(f"{status_emoji} {type_emoji} {fix.id} [{fix.status.value}]")
             print(f"   {fix.title}")
-            print(f"   Type: {fix.fix_type.value} | Severity: {fix.severity}")
+            # Fix display name
+            type_display = fix.fix_type.value.replace("_", " ").title()
+            print(f"   Type: {type_display} | Severity: {fix.severity}")
             if fix.pr_url:
                 print(f"   PR: {fix.pr_url}")
             if fix.devin_session_id:
