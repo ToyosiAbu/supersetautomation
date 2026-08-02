@@ -34,6 +34,3 @@ class SecurityFix:
     pr_url: Optional[str] = None
     created_at: str = field(default_factory=lambda: datetime.now().isoformat())
     completed_at: Optional[str] = None
-    skipped_reason: Optional[str] = None
-    osv_checked: bool = False
-    safe_version: Optional[str] = None
