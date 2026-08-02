@@ -85,6 +85,7 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="Simulate without calling Devin API")
     parser.add_argument("--interval", type=int, help="Override schedule interval in seconds (for demo)")
     parser.add_argument("--runs", type=int, default=1, help="Number of scheduled runs to execute (for demo)")
+    parser.add_argument("--demo-data", action="store_true", help="Load demo historical data for executive report")
     args = parser.parse_args()
     
     print("=" * 60)
@@ -144,7 +145,15 @@ def main():
     # Initialize database with fixes
     initialize_database(store, parser_obj)
     
-    # Start scheduler
+    # Load demo historical data if requested
+    if args.demo_data:
+        print("Loading demo historical data for executive report...")
+        demo_fixes = generate_demo_historical_data()
+        for fix in demo_fixes:
+            store.add_fix(fix)
+        print(f"  ✓ Added {len(demo_fixes)} historical fixes for demo\n")
+    
+    # Start the scheduler
     scheduler = FixScheduler(
         store=store,
         devin_client=devin_client,
@@ -153,6 +162,13 @@ def main():
         repo_url=config["target_repo"],
         dry_run=args.dry_run
     )
+    
+    # Display executive report if demo data loaded
+    if args.demo_data:
+        all_fixes = store.get_all_fixes()
+        report = generate_executive_report(all_fixes, days=7)
+        print_executive_report(report)
+        print()
     
     # Get schedule interval from config
     interval_minutes = config.get("schedule_interval_minutes", 60)
