@@ -23,6 +23,7 @@ from src.devin.client import DevinClient
 from src.github.client import GitHubClient
 from src.osv.client import OSVClient
 from src.scheduler import FixScheduler
+from src.reporting.generator import generate_executive_report, print_executive_report, generate_demo_historical_data
 
 
 def load_config(config_path: str = "config.yaml") -> dict:
