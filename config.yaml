@@ -1,0 +1,17 @@
+# Devin API Configuration
+devin_api_key: "cog_YOUR_API_KEY_HERE"
+devin_org_id: "YOUR_ORG_ID"
+
+# GitHub API Configuration
+github_token: "YOUR_GITHUB_TOKEN_HERE"
+github_repo_owner: "ToyosiAbu"
+github_repo_name: "superset"
+
+# Target Repository
+target_repo: "https://github.com/ToyosiAbu/superset.git"
+
+# Scheduler Configuration
+schedule_interval_minutes: 60
+
+# Database
+db_path: "fixes.db"

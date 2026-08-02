@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""
+Autonomous Remediation Control Plane
+
+This script orchestrates security fixes using:
+- Scheduled triggers (APScheduler)
+- Devin API for automated fixes
+- GitHub API for PR management
+- SQLite for state persistence
+"""
+
+import yaml
+import sys
+import os
+
+# Add src to path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
+
+from src.core.parser import SecurityFixParser
+from src.core.store import FixStore
+from src.core.models import FixStatus
+from src.devin.client import DevinClient
+from src.github.client import GitHubClient
+from src.triggers.scheduler import FixScheduler
+
+
+def load_config(config_path: str = "config.yaml") -> dict:
+    """Load configuration from YAML file."""
+    try:
+        with open(config_path) as f:
+            return yaml.safe_load(f)
+    except FileNotFoundError:
+        print(f"Error: Config file '{config_path}' not found.")
+        print("Please create a config.yaml file with your API credentials.")
+        sys.exit(1)
+    except yaml.YAMLError as e:
+        print(f"Error parsing config file: {e}")
+        sys.exit(1)
+
+
+def validate_config(config: dict):
+    """Validate required configuration fields."""
+    required_fields = [
+        "devin_api_key",
+        "devin_org_id",
+        "target_repo"
+    ]
+    
+    missing = [field for field in required_fields if not config.get(field)]
+    if missing:
+        print(f"Error: Missing required config fields: {', '.join(missing)}")
+        sys.exit(1)
+    
+    # Check for placeholder values
+    if config["devin_api_key"] == "cog_YOUR_API_KEY_HERE":
+        print("Error: Please set your actual Devin API key in config.yaml")
+        sys.exit(1)
+    
+    if config["devin_org_id"] == "YOUR_ORG_ID":
+        print("Error: Please set your actual Devin org ID in config.yaml")
+        sys.exit(1)
+
+
+def initialize_database(store: FixStore, parser: SecurityFixParser):
+    """Initialize the database with security fixes from SECURITY_FIXES.md."""
+    print("Initializing database with security fixes...")
+    
+    fixes = parser.parse_fixes()
+    
+    for fix in fixes:
+        store.add_fix(fix)
+        print(f"  ✓ Added: {fix.id}")
+    
+    print(f"Database initialized with {len(fixes)} security fixes\n")
+
+
+def main():
+    """Main entry point for the control plane."""
+    print("=" * 60)
+    print("Autonomous Remediation Control Plane")
+    print("=" * 60)
+    print()
+    
+    # Load configuration
+    config = load_config()
+    validate_config(config)
+    
+    # Initialize components
+    print("Initializing components...")
+    
+    parser = SecurityFixParser()
+    store = FixStore(db_path=config.get("db_path", "fixes.db"))
+    
+    devin_client = DevinClient(
+        api_key=config["devin_api_key"],
+        org_id=config["devin_org_id"]
+    )
+    
+    # Initialize GitHub client if credentials provided
+    github_client = None
+    if config.get("github_token") and config.get("github_token") != "YOUR_GITHUB_TOKEN_HERE":
+        github_client = GitHubClient(
+            token=config["github_token"],
+            repo_owner=config["github_repo_owner"],
+            repo_name=config["github_repo_name"]
+        )
+        print("  ✓ GitHub client initialized")
+    else:
+        print("  ⚠ GitHub client not configured (optional)")
+    
+    print("  ✓ Devin client initialized")
+    print("  ✓ Database store initialized")
+    print("  ✓ Security fix parser initialized")
+    print()
+    
+    # Initialize database with fixes
+    initialize_database(store, parser)
+    
+    # Start scheduler
+    scheduler = FixScheduler(
+        store=store,
+        devin_client=devin_client,
+        github_client=github_client,
+        repo_url=config["target_repo"]
+    )
+    
+    # Get schedule interval from config
+    interval_minutes = config.get("schedule_interval_minutes", 60)
+    
+    # Start the scheduler
+    try:
+        scheduler.start(
+            interval_minutes=interval_minutes,
+            run_immediately=True
+        )
+    except KeyboardInterrupt:
+        print("\nShutting down gracefully...")
+        scheduler.stop()
+        store.close()
+        print("Done.")
+
+
+if __name__ == "__main__":
+    main()
