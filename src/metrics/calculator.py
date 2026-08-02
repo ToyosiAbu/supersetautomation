@@ -27,8 +27,8 @@ def calculate_metrics(fixes: List[SecurityFix]) -> Dict:
     if completed_fixes:
         total_time = 0
         for fix in completed_fixes:
-            created = datetime.fromisoformat(f.created_at)
-            completed = datetime.fromisoformat(f.completed_at)
+            created = datetime.fromisoformat(fix.created_at)
+            completed = datetime.fromisoformat(fix.completed_at)
             total_time += (completed - created).total_seconds()
         avg_closure_time_seconds = total_time / len(completed_fixes)
 

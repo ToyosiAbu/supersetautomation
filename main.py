@@ -83,6 +83,8 @@ def main():
     parser.add_argument("--reset", action="store_true", help="Reset database and start fresh")
     parser.add_argument("--once", action="store_true", help="Run once and exit (no continuous scheduling)")
     parser.add_argument("--dry-run", action="store_true", help="Simulate without calling Devin API")
+    parser.add_argument("--interval", type=int, help="Override schedule interval in seconds (for demo)")
+    parser.add_argument("--runs", type=int, default=1, help="Number of scheduled runs to execute (for demo)")
     args = parser.parse_args()
     
     print("=" * 60)
@@ -155,6 +157,9 @@ def main():
     # Get schedule interval from config
     interval_minutes = config.get("schedule_interval_minutes", 60)
     
+    # Override interval for demo if specified
+    interval_seconds = args.interval if args.interval else interval_minutes * 60
+    
     # Start the scheduler
     try:
         if args.once:
@@ -163,6 +168,22 @@ def main():
             scheduler.process_pending_fixes()
             scheduler.print_status()
             print("\nSingle execution complete")
+        elif args.runs > 1:
+            # Demo mode: run specific number of times with custom interval
+            print(f"Demo scheduled mode: {args.runs} runs every {interval_seconds} seconds")
+            scheduler.print_status()
+            
+            for run_num in range(1, args.runs + 1):
+                print(f"\n=== Scheduled Run #{run_num}/{args.runs} ===")
+                scheduler.process_pending_fixes()
+                scheduler.print_status()
+                
+                if run_num < args.runs:
+                    print(f"Waiting {interval_seconds} seconds for next run...")
+                    import time
+                    time.sleep(interval_seconds)
+            
+            print(f"\nCompleted {args.runs} scheduled runs")
         else:
             scheduler.start(
                 interval_minutes=interval_minutes,
