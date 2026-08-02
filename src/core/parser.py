@@ -1,4 +1,4 @@
-from .models import SecurityFix, FixStatus
+from .models import SecurityFix, FixStatus, FixType
 
 
 class SecurityFixParser:
@@ -23,6 +23,7 @@ class SecurityFixParser:
                 current_version="2.3.3",
                 target_version="3.1.3",
                 cve_id="CVE-2026-27205",
+                fix_type=FixType.SECURITY,
                 status=FixStatus.PENDING
             ),
             SecurityFix(
@@ -33,6 +34,7 @@ class SecurityFixParser:
                 current_version="8.0.1",
                 target_version="8.0.4",
                 cve_id="CVE-2025-49844",
+                fix_type=FixType.SECURITY,
                 status=FixStatus.PENDING
             ),
             SecurityFix(
@@ -43,6 +45,7 @@ class SecurityFixParser:
                 current_version="3.5.1",
                 target_version="5.0.0",
                 cve_id="CVE-2026-44405",
+                fix_type=FixType.SECURITY,
                 status=FixStatus.PENDING
             )
         ]

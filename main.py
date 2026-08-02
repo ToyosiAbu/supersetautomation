@@ -21,6 +21,7 @@ from src.core.store import FixStore
 from src.core.models import FixStatus
 from src.devin.client import DevinClient
 from src.github.client import GitHubClient
+from src.osv.client import OSVClient
 from src.triggers.scheduler import FixScheduler
 
 
@@ -108,6 +109,10 @@ def main():
     else:
         print("  ⚠ GitHub client not configured (optional)")
     
+    # Initialize OSV client
+    osv_client = OSVClient()
+    print("  ✓ OSV client initialized")
+    
     print("  ✓ Devin client initialized")
     print("  ✓ Database store initialized")
     print("  ✓ Security fix parser initialized")
@@ -121,6 +126,7 @@ def main():
         store=store,
         devin_client=devin_client,
         github_client=github_client,
+        osv_client=osv_client,
         repo_url=config["target_repo"]
     )
     

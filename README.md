@@ -1,15 +1,17 @@
 # Autonomous Remediation Control Plane
 
-A minimal viable control plane for automated security remediation using Devin API and GitHub integration.
+A minimal viable control plane for automated security remediation using Devin API, GitHub integration, and OSV.dev vulnerability checking.
 
 ## Overview
 
 This system:
 - Parses security issues from `SECURITY_FIXES.md`
+- Checks OSV.dev API to ensure target versions don't introduce new vulnerabilities
 - Checks GitHub for existing PRs related to each issue
 - Uses Devin API to automatically create fixes via scheduled triggers
 - Persists state in SQLite database
-- Provides CLI output for observability
+- Provides comprehensive observability metrics
+- Categorizes fixes by type (security, tech debt, bugs, enhancements)
 
 ## Architecture
 
@@ -17,6 +19,8 @@ This system:
 SECURITY_FIXES.md → Parser → SQLite DB
                            ↓
                       Scheduler
+                           ↓
+              Check OSV.dev (security fixes)
                            ↓
               Check GitHub PRs (optional)
                            ↓
@@ -55,10 +59,13 @@ python main.py
 ## Features
 
 - **Scheduled Execution**: Runs on configurable interval (default: 60 minutes)
+- **OSV.dev Integration**: Checks target versions for known vulnerabilities before upgrading
 - **GitHub Integration**: Checks for existing PRs before creating new ones
 - **Devin API**: Uses structured output for reliable results
 - **State Persistence**: SQLite database tracks fix status
 - **Idempotent**: Won't create duplicate fixes for the same issue
+- **Observability Metrics**: Comprehensive metrics on fix status, types, closure times
+- **Fix Categorization**: Categorizes fixes by type (security, tech debt, bugs, enhancements)
 
 ## Security Fixes
 
@@ -78,6 +85,7 @@ Autonomous Remediation Control Plane
 Initializing components...
   ✓ Devin client initialized
   ✓ GitHub client initialized
+  ✓ OSV client initialized
   ✓ Database store initialized
   ✓ Security fix parser initialized
 
@@ -89,12 +97,32 @@ Database initialized with 3 security fixes
 
 [2026-08-01 14:00:00] Current Status:
 ============================================================
-⏳ flask-upgrade [pending]
+📊 Observability Metrics:
+  Total Fixes: 3
+  Completion Rate: 0.0%
+  Avg Closure Time: 0.0 minutes
+  OSV Checked: 0/3
+  OSV Safe Versions: 0
+
+📈 Status Breakdown:
+  ⏳ Pending: 3
+
+🏷️ Type Breakdown:
+  Security: 3
+
+🎯 Severity Breakdown:
+  CRITICAL: 3
+
+📋 Individual Fix Status:
+⏳ 🔒 flask-upgrade [pending]
    Upgrade Flask to 3.1.3 to fix CVE-2026-27205
-⏳ redis-upgrade [pending]
+   Type: security | Severity: CRITICAL
+⏳ 🔒 redis-upgrade [pending]
    Upgrade Redis to 8.0.4+ to fix CVE-2025-49844
-⏳ paramiko-upgrade [pending]
+   Type: security | Severity: CRITICAL
+⏳ 🔒 paramiko-upgrade [pending]
    Upgrade Paramiko to 5.0.0+ to fix CVE-2026-44405
+   Type: security | Severity: CRITICAL
 ============================================================
 
 Running initial scan...
@@ -107,6 +135,9 @@ Found 3 pending fix(es)
   Title: Upgrade Flask to 3.1.3 to fix CVE-2026-27205
   CVE: CVE-2026-27205
   Severity: CRITICAL
+  Type: security
+  Checking OSV.dev for vulnerabilities in target version...
+  ✓ Target version 3.1.3 has no known vulnerabilities
   Starting Devin session...
 ✓ Session created: https://devin.ai/sessions/abc123
 Polling session abc123 (timeout: 3600s)...
@@ -130,15 +161,17 @@ Polling session abc123 (timeout: 3600s)...
 ├── SECURITY_FIXES.md        # Security issues to fix
 ├── src/
 │   ├── core/
-│   │   ├── models.py        # Data models
-│   │   ├── store.py         # SQLite database
+│   │   ├── models.py        # Data models (FixStatus, FixType, SecurityFix)
+│   │   ├── store.py         # SQLite database with metrics
 │   │   └── parser.py        # Parse SECURITY_FIXES.md
 │   ├── devin/
 │   │   └── client.py        # Devin API client
 │   ├── github/
 │   │   └── client.py        # GitHub API client
+│   ├── osv/
+│   │   └── client.py        # OSV.dev API client
 │   └── triggers/
-│       └── scheduler.py     # APScheduler wrapper
+│       └── scheduler.py     # APScheduler wrapper with observability
 └── fixes.db                 # SQLite database (created at runtime)
 ```
 
