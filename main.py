@@ -28,13 +28,23 @@ from src.reporting.generator import generate_executive_report, print_executive_r
 
 def load_config(config_path: str = "config.yaml") -> dict:
     """Load configuration from YAML file."""
+    # Try config.yaml first, then config.example.yaml as template
+    config_file = config_path
+    if not os.path.exists(config_file):
+        if os.path.exists("config.example.yaml"):
+            print(f"Error: Config file '{config_file}' not found.")
+            print("Please copy config.example.yaml to config.yaml and add your credentials:")
+            print("  cp config.example.yaml config.yaml")
+            print("Then edit config.yaml with your actual API keys.")
+            sys.exit(1)
+        else:
+            print(f"Error: Config file '{config_file}' not found.")
+            print("Please create a config.yaml file with your API credentials.")
+            sys.exit(1)
+
     try:
-        with open(config_path) as f:
+        with open(config_file) as f:
             return yaml.safe_load(f)
-    except FileNotFoundError:
-        print(f"Error: Config file '{config_path}' not found.")
-        print("Please create a config.yaml file with your API credentials.")
-        sys.exit(1)
     except yaml.YAMLError as e:
         print(f"Error parsing config file: {e}")
         sys.exit(1)
