@@ -147,11 +147,13 @@ class FixScheduler:
                     time.sleep(2)  # Simulate work
                     # Use short duration for demo (5-15 minutes ago)
                     completed_time = datetime.now() - timedelta(minutes=random.randint(5, 15))
+                    # Use real PR URL for flask-upgrade demo
+                    pr_url = "https://github.com/ToyosiAbu/superset/pull/9" if fix.id == "flask-upgrade" else f"https://github.com/ToyosiAbu/superset/pull/demo-{fix.id}"
                     result = {
                         "session_id": f"demo-session-{fix.id}",
                         "outcome": "fixed",
                         "confidence": "high",
-                        "pr_url": f"https://github.com/ToyosiAbu/superset/pull/demo-{fix.id}",
+                        "pr_url": pr_url,
                         "summary": f"Simulated fix for {fix.title}"
                     }
                     print(f"  🎭 DRY RUN - Simulated Devin execution")

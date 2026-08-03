@@ -17,7 +17,7 @@ class SecurityFixParser:
         fixes = [
             SecurityFix(
                 id="flask-upgrade",
-                title="Upgrade Flask to 3.1.3 to fix CVE-2026-27205",
+                title="Security: Upgrade Flask to 3.1.3 to fix CVE-2026-27205",
                 severity="CRITICAL",
                 file_path="requirements/base.txt",
                 current_version="2.3.3",
